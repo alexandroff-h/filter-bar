@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 // The Phase 7 edge-case pass, on the narrowest phone the site supports (320px):
 // the longest preset name the configurator allows, the empty state, and taps
-// on the nav's mark.
+// on the nav’s mark. Plus the "Works with anything" panels on a phone and a desktop.
 
 function watchConsole(page: Page) {
   const problems: string[] = [];
@@ -99,6 +99,51 @@ test.describe("at 320 wide", () => {
     });
     expect(width).toBeGreaterThanOrEqual(44);
 
+    expect(problems).toEqual([]);
+  });
+});
+
+/** The open "Works with anything" panel: its text column and code column, and the cell they share. */
+async function worksWithPanel(page: Page) {
+  return page.evaluate(() => {
+    const panel = document.querySelector("#works-with [role=tabpanel]:not([aria-hidden=true])")!;
+    const [text, code] = [...panel.children].map((el) => el.getBoundingClientRect());
+    return { gap: Math.round(code.top - text.bottom), sideBySide: code.top < text.bottom, cell: Math.round(panel.parentElement!.getBoundingClientRect().height) };
+  });
+}
+
+const WAYS = ["shadcn data table", "Any list", "Your server"];
+
+test.describe("“Works with anything” on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test("every tab's code sits right under its text, with no gap left by a taller tab", async ({ page }) => {
+    const problems = watchConsole(page);
+    await fresh(page);
+    for (const way of WAYS) {
+      await page.getByRole("tab", { name: new RegExp(way) }).tap();
+      const { gap, sideBySide } = await worksWithPanel(page);
+      expect(sideBySide).toBe(false);
+      expect(gap, way).toBe(32);
+    }
+    expect(problems).toEqual([]);
+  });
+});
+
+test.describe("“Works with anything” on a desktop", () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test("switching tabs keeps the section's height, so the page below never moves", async ({ page }) => {
+    const problems = watchConsole(page);
+    await fresh(page);
+    const heights = new Set<number>();
+    for (const way of WAYS) {
+      await page.getByRole("tab", { name: new RegExp(way) }).click();
+      const { sideBySide, cell } = await worksWithPanel(page);
+      expect(sideBySide).toBe(true);
+      heights.add(cell);
+    }
+    expect(heights.size).toBe(1);
     expect(problems).toEqual([]);
   });
 });

@@ -2,9 +2,11 @@
 
 // "Works with anything": where the rows live decides how the bar connects.
 // Harry's segmented cards pick one of three; under them, what it means in
-// two lines and the code. Every panel is laid out in the same grid cell,
-// so the section is always as tall as the tallest and switching never moves
-// the page below.
+// two lines and the code. From lg up, where the text and the code sit side
+// by side, every panel is laid out in the same grid cell, so the section is
+// always as tall as the tallest and switching never moves the page below.
+// Narrower, where they stack, only the open panel is laid out: sharing the
+// cell there left a tall gap between a shorter panel's text and its code.
 
 import { LayoutGrid, Server, Table2, type LucideIcon } from "lucide-react";
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
@@ -177,8 +179,8 @@ function WayTabs() {
               inert={!on}
               aria-hidden={!on}
               className={cn(
-                "col-start-1 row-start-1 grid min-w-0 items-start gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-14",
-                !on && "invisible",
+                "col-start-1 row-start-1 grid min-w-0 content-start items-start gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-14",
+                !on && "invisible max-lg:hidden",
               )}
             >
               <div className="min-w-0">
