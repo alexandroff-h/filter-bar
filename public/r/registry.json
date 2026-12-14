@@ -1,0 +1,167 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "filter-bar",
+  "homepage": "https://filters.alexandroff.design",
+  "items": [
+    {
+      "name": "filter-bar",
+      "type": "registry:component",
+      "title": "Filter bar",
+      "description": "A Linear-style filter bar for data tables. Type to filter, with live counts on every suggestion.",
+      "author": "Harry Alexandroff <https://alexandroff.design>",
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "lucide-react",
+        "motion@^15.0.2"
+      ],
+      "registryDependencies": [
+        "utils",
+        "calendar"
+      ],
+      "files": [
+        {
+          "path": "registry/filter-bar/chip.tsx",
+          "type": "registry:component",
+          "target": "components/filter-bar/chip.tsx"
+        },
+        {
+          "path": "registry/filter-bar/context.tsx",
+          "type": "registry:component",
+          "target": "components/filter-bar/context.tsx"
+        },
+        {
+          "path": "registry/filter-bar/filter-bar.tsx",
+          "type": "registry:component",
+          "target": "components/filter-bar/filter-bar.tsx"
+        },
+        {
+          "path": "registry/filter-bar/index.ts",
+          "type": "registry:file",
+          "target": "components/filter-bar/index.ts"
+        },
+        {
+          "path": "registry/filter-bar/lines.ts",
+          "type": "registry:file",
+          "target": "components/filter-bar/lines.ts"
+        },
+        {
+          "path": "registry/filter-bar/menu.tsx",
+          "type": "registry:component",
+          "target": "components/filter-bar/menu.tsx"
+        },
+        {
+          "path": "registry/filter-bar/messages.ts",
+          "type": "registry:file",
+          "target": "components/filter-bar/messages.ts"
+        },
+        {
+          "path": "registry/filter-bar/motion.ts",
+          "type": "registry:file",
+          "target": "components/filter-bar/motion.ts"
+        },
+        {
+          "path": "registry/filter-bar/suggestions.tsx",
+          "type": "registry:component",
+          "target": "components/filter-bar/suggestions.tsx"
+        },
+        {
+          "path": "registry/filter-bar/theme.ts",
+          "type": "registry:file",
+          "target": "components/filter-bar/theme.ts"
+        },
+        {
+          "path": "registry/filter-bar/core/counts.ts",
+          "type": "registry:file",
+          "target": "components/filter-bar/core/counts.ts"
+        },
+        {
+          "path": "registry/filter-bar/core/dates.ts",
+          "type": "registry:file",
+          "target": "components/filter-bar/core/dates.ts"
+        },
+        {
+          "path": "registry/filter-bar/core/format.ts",
+          "type": "registry:file",
+          "target": "components/filter-bar/core/format.ts"
+        },
+        {
+          "path": "registry/filter-bar/core/index.ts",
+          "type": "registry:file",
+          "target": "components/filter-bar/core/index.ts"
+        },
+        {
+          "path": "registry/filter-bar/core/operators.ts",
+          "type": "registry:file",
+          "target": "components/filter-bar/core/operators.ts"
+        },
+        {
+          "path": "registry/filter-bar/core/parse.ts",
+          "type": "registry:file",
+          "target": "components/filter-bar/core/parse.ts"
+        },
+        {
+          "path": "registry/filter-bar/core/suggest.ts",
+          "type": "registry:file",
+          "target": "components/filter-bar/core/suggest.ts"
+        },
+        {
+          "path": "registry/filter-bar/core/types.ts",
+          "type": "registry:file",
+          "target": "components/filter-bar/core/types.ts"
+        },
+        {
+          "path": "registry/filter-bar/core/url.ts",
+          "type": "registry:file",
+          "target": "components/filter-bar/core/url.ts"
+        },
+        {
+          "path": "registry/filter-bar/value-menus/date-menu.tsx",
+          "type": "registry:component",
+          "target": "components/filter-bar/value-menus/date-menu.tsx"
+        },
+        {
+          "path": "registry/filter-bar/value-menus/field-menu.tsx",
+          "type": "registry:component",
+          "target": "components/filter-bar/value-menus/field-menu.tsx"
+        },
+        {
+          "path": "registry/filter-bar/value-menus/input-menus.tsx",
+          "type": "registry:component",
+          "target": "components/filter-bar/value-menus/input-menus.tsx"
+        },
+        {
+          "path": "registry/filter-bar/value-menus/operator-menu.tsx",
+          "type": "registry:component",
+          "target": "components/filter-bar/value-menus/operator-menu.tsx"
+        },
+        {
+          "path": "registry/filter-bar/value-menus/option-menu.tsx",
+          "type": "registry:component",
+          "target": "components/filter-bar/value-menus/option-menu.tsx"
+        }
+      ],
+      "docs": "Needs Tailwind CSS v4 and React 19.2. Import it from \"@/components/filter-bar\". In Next.js with Cache Components (on in new Next 16 apps), a bar that starts with a date filter, or has presets with date filters, reads today’s date as it first renders: put that one inside <Suspense>. On TanStack Table? Also add https://filters.alexandroff.design/r/filter-bar-tanstack.json."
+    },
+    {
+      "name": "filter-bar-tanstack",
+      "type": "registry:component",
+      "title": "Filter bar TanStack Table adapter",
+      "description": "Connects the filter bar to TanStack Table v8: createFilterFn for the table and toColumnFilters for its state.",
+      "author": "Harry Alexandroff <https://alexandroff.design>",
+      "dependencies": [
+        "@tanstack/react-table@^8.21.3"
+      ],
+      "registryDependencies": [
+        "https://filters.alexandroff.design/r/filter-bar.json"
+      ],
+      "files": [
+        {
+          "path": "registry/filter-bar/adapters/tanstack.ts",
+          "type": "registry:file",
+          "target": "components/filter-bar/adapters/tanstack.ts"
+        }
+      ],
+      "docs": "For TanStack Table v8 (@tanstack/react-table 8.x). Import it from \"@/components/filter-bar/adapters/tanstack\". Column ids are the field ids. Make the filterFn once, outside your component. toColumnFilters(filters) gives back the same array for the same filters, so it’s safe inline in the table’s state. In Next.js with Cache Components, put the table inside <Suspense>: in development, TanStack Table itself reads the clock as it renders."
+    }
+  ]
+}

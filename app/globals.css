@@ -1,0 +1,210 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "./site.css";
+
+/* shadcn's dark variant stays on a .dark class nobody sets, so the bar's
+   shadcn pieces (the calendar) look the same on every page. For the site,
+   use the --site-* tokens (they flip on their own) or site-dark:. */
+@custom-variant dark (&:is(.dark *));
+@custom-variant site-dark (&:where([data-mode="dark"], [data-mode="dark"] *));
+/* The demo window as an app window: a fixed height, with the rows or cards
+   scrolling inside it under a bar that stays put. Only on desktops with a
+   mouse or trackpad; on phones and tablets the window grows with its rows
+   and the page scrolls, so a finger never gets caught in a scroll box. */
+@custom-variant windowed (@media (min-width: 1024px) and (pointer: fine));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-sans);
+  --color-fg-2: var(--fg-2);
+  --color-fg-4: var(--fg-4);
+  --color-fg-5: var(--fg-5);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* shadcn's tokens on the page follow the site, light and dark, so any
+   shadcn primitive used outside the demo window matches Harry's site. The
+   demo window resets every one of them to its theme: see demo/config/themes.ts,
+   rendered into a <style> in the server HTML by app/layout.tsx. */
+:root {
+  --background: var(--site-page);
+  --foreground: var(--site-ink);
+  --fg-2: var(--site-ink);
+  --fg-4: var(--site-faint);
+  --fg-5: var(--site-hairline-strong);
+  --card: var(--site-card);
+  --card-foreground: var(--site-ink);
+  --popover: var(--site-overlay);
+  --popover-foreground: var(--site-ink);
+  --primary: var(--site-accent-fill);
+  --primary-foreground: var(--site-accent-ink);
+  --secondary: var(--site-panel);
+  --secondary-foreground: var(--site-ink);
+  --muted: var(--site-panel);
+  --muted-foreground: var(--site-muted);
+  --accent: var(--site-panel);
+  --accent-foreground: var(--site-ink);
+  --destructive: #d93036;
+  --border: var(--site-hairline);
+  --input: var(--site-hairline);
+  --ring: var(--site-focus);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --radius: 0.625rem;
+  --sidebar: var(--site-panel);
+  --sidebar-foreground: var(--site-ink);
+  --sidebar-primary: var(--site-accent-fill);
+  --sidebar-primary-foreground: var(--site-accent-ink);
+  --sidebar-accent: var(--site-panel-2);
+  --sidebar-accent-foreground: var(--site-ink);
+  --sidebar-border: var(--site-hairline);
+  --sidebar-ring: var(--site-focus);
+}
+:root[data-mode="dark"] {
+  --destructive: #ff7b7b;
+}
+
+/* ── The demo window ─────────────────────────────────────────────────────
+   Everything inside #demo-theme is the product. Its theme variables (Theme
+   1, 2, 3, light and dark) live in demo/config/themes.ts; the presets-as-tabs
+   and toolbar rules in demo/config/rules.ts. Both render into one <style>
+   in the server HTML, so a reload never flashes another theme. The
+   configurator's live overrides are inline variables on the wrapper.
+
+   Here: only the window's type, which reads the theme's font variables, and
+   two demo-only rules no developer would copy. */
+@layer base {
+  [data-theme] {
+    font-family: var(--demo-font);
+    font-feature-settings: var(--demo-font-features);
+    letter-spacing: var(--demo-tracking);
+    /* 15px on phones: the floor for text people read there. */
+    font-size: 13px;
+    line-height: 20px;
+    font-weight: 400;
+    color: var(--foreground);
+  }
+  @media (max-width: 639.98px) {
+    [data-theme] {
+      font-size: 15px;
+    }
+  }
+}
+
+/* Phones, bar as the card's toolbar: while the suggestions are open, the
+   rows under them fade out (the footer stays), like a phone's search taking
+   over the screen. The panel's edge never cuts through a row, and the rows
+   are back the moment the list closes. Hidden, not just transparent, so a
+   tap there can't sort a column nobody can see. */
+@media (max-width: 639.98px) {
+  [data-slot="deals"][data-bar="toolbar"] :is([data-slot="deals-table"], [data-slot="deals-cards"]) {
+    transition:
+      opacity 150ms cubic-bezier(0.23, 1, 0.32, 1),
+      visibility 150ms;
+  }
+  [data-slot="deals"][data-bar="toolbar"]:has([data-slot="filter-bar-suggestions"])
+    :is([data-slot="deals-table"], [data-slot="deals-cards"]) {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* The desktop window's table scrolls inside it. While more rows wait below,
+   its last 24px fade out, so wherever the window's edge cuts it (between
+   two rows, or through one), it never looks like the whole table, and a row
+   line never sits a few pixels over the frame like a second border. Set by
+   DealsTable. */
+[data-slot="deals-table"] > [data-slot="table-container"][data-more] {
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent);
+}
+/* The same at the right edge while columns wait past it (a phone, or the
+   window beside the configurator), so a cut-off column reads as "scroll". */
+[data-slot="deals-table"] > [data-slot="table-container"][data-more-right] {
+  mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+}
+[data-slot="deals-table"] > [data-slot="table-container"][data-more][data-more-right] {
+  mask-image:
+    linear-gradient(to bottom, #000 calc(100% - 24px), transparent),
+    linear-gradient(to right, #000 calc(100% - 24px), transparent);
+  mask-composite: intersect;
+}
+
+/* The cards view's stage: a dot and the stage's name, as in the table. Theme
+   3, a workspace, sets them in a soft pill tinted with the stage's own
+   colour. Demo chrome only: no developer copies these. */
+[data-theme] {
+  --demo-stage-tint: 0%;
+  --demo-stage-pad: 0px;
+}
+[data-theme="theme-3"] {
+  --demo-stage-tint: 13%;
+  --demo-stage-pad: 8px;
+}
+:root[data-mode="dark"] [data-theme="theme-3"] {
+  --demo-stage-tint: 20%;
+}
+
+/* Theme 3 selects text in its accent. */
+[data-theme="theme-3"] ::selection {
+  background-color: color-mix(in srgb, var(--filter-bar-accent) 22%, transparent);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    font-synthesis: none;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+}

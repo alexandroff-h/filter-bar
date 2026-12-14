@@ -1,0 +1,215 @@
+/* The configurator's surfaces and motion (demo/configurator). It sits on the
+   page, outside the demo window, so it reads the site's --site-* tokens; the
+   few values of its own are --cfg-*. Durations come from the "Customize"
+   DialKit panel as inline variables on the popup and the backdrop.
+
+   Desktop: a side panel, inset 8px, sliding in from a small offset with a
+   fade. Phones: a bottom sheet, solid the whole way, with a grab handle
+   over its top edge. Keyboard opens and closes are instant ([data-instant]);
+   reduced motion is a crossfade. */
+
+:root {
+  --cfg-panel-shadow: 0 0 0 1px rgb(14 44 77 / 0.08), 0 1px 2px 0 rgb(14 44 77 / 0.06), 0 8px 16px -8px rgb(14 44 77 / 0.16);
+  --cfg-sheet-edge: rgb(14 44 77 / 0.1);
+  /* 3.1:1 on the panel: an off switch keeps a visible shape. */
+  --cfg-switch-off: #8593a5;
+  --cfg-knob-shadow: 0 0 0 0.5px rgb(14 44 77 / 0.1), 0 1px 2px 0 rgb(14 44 77 / 0.24);
+  --cfg-swatch-edge: rgb(14 44 77 / 0.12);
+  --cfg-well-focus: #e6e9ed;
+  /* The "Edited" badge: 5.3:1 on its tint (the site's link blue is 4.4:1 there). */
+  --cfg-badge-ink: #156a99;
+  --cfg-badge-shadow: 0 1px 2px 0 color-mix(in srgb, var(--cfg-badge-ink) 16%, transparent), 0 0 0 1px color-mix(in srgb, var(--cfg-badge-ink) 14%, transparent);
+}
+
+:root[data-mode="dark"] {
+  --cfg-panel-shadow: 0 0 0 1px #2a3d52, 0 1px 2px 0 rgb(0 0 0 / 0.5), 0 8px 16px -8px rgb(0 0 0 / 0.6);
+  --cfg-sheet-edge: #2a3d52;
+  --cfg-switch-off: #5d7086;
+  --cfg-knob-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.3), 0 1px 2px 0 rgb(0 0 0 / 0.5);
+  --cfg-swatch-edge: rgb(255 255 255 / 0.22);
+  --cfg-well-focus: #0a1929;
+  --cfg-badge-ink: var(--site-link);
+  --cfg-badge-shadow: 0 0 0 1px color-mix(in srgb, var(--site-link) 30%, #000), 0 1px 2px 0 rgb(0 0 0 / 0.5);
+}
+
+/* ── Desktop side panel ────────────────────────────────────────────── */
+
+.cfg-panel {
+  position: fixed;
+  top: 8px;
+  right: 8px;
+  bottom: 8px;
+  z-index: 40;
+  width: 400px;
+  max-width: calc(100vw - 16px);
+  overflow: hidden;
+  border-radius: 14px;
+  background-color: var(--site-overlay);
+  box-shadow: var(--cfg-panel-shadow);
+  transform: translateX(0);
+  opacity: 1;
+  transition-property: transform, opacity;
+  transition-duration: var(--cfg-in, 240ms);
+  transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.cfg-panel[data-starting-style],
+.cfg-panel[data-ending-style] {
+  transform: translateX(var(--cfg-offset, 16px));
+  opacity: 0;
+}
+
+.cfg-panel[data-ending-style] {
+  transition-duration: var(--cfg-out, 180ms);
+}
+
+/* ── Phone sheet ───────────────────────────────────────────────────── */
+
+.cfg-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background-color: rgb(0 0 0 / 0.3);
+  backdrop-filter: blur(2px);
+  /* --drag (0 to 1) follows the finger: the page clears as the sheet goes down. */
+  opacity: calc(1 - var(--drag, 0));
+  transition: opacity var(--cfg-sheet-in, 320ms) cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+:root[data-mode="dark"] .cfg-backdrop {
+  background-color: rgb(0 0 0 / 0.7);
+}
+
+.cfg-backdrop[data-starting-style],
+.cfg-backdrop[data-ending-style] {
+  opacity: 0;
+}
+
+.cfg-backdrop[data-ending-style] {
+  transition-duration: var(--cfg-sheet-out, 200ms);
+}
+
+.cfg-sheet {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 50;
+  height: 85dvh;
+  max-height: calc(100dvh - env(safe-area-inset-top) - 24px);
+  border-radius: 14px 14px 0 0;
+  background-color: var(--site-overlay);
+  /* A hairline on the top edge only. */
+  box-shadow: 0 -1px 0 0 var(--cfg-sheet-edge);
+  transform: translateY(0);
+  transition: transform var(--cfg-sheet-in, 320ms) cubic-bezier(0.23, 1, 0.32, 1);
+  /* The drag owns vertical moves on the header; the body scrolls itself. */
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The sheet's colour runs on under its foot, so pulling it up never shows a gap. */
+.cfg-sheet::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  height: 200px;
+  background-color: var(--site-overlay);
+}
+
+/* Closed, the sheet rests below the screen, the handle over its edge too. */
+.cfg-sheet[data-starting-style],
+.cfg-sheet[data-ending-style] {
+  transform: translateY(calc(100% + 48px));
+}
+
+.cfg-sheet[data-ending-style] {
+  transition-duration: var(--cfg-sheet-out, 200ms);
+}
+
+/* Let go far enough or flicked: out from where it is, on the drawer curve. */
+.cfg-sheet[data-released][data-ending-style] {
+  transition-duration: var(--cfg-release, 300ms);
+  transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.cfg-sheet[data-dragging],
+.cfg-backdrop[data-dragging] {
+  transition: none;
+}
+
+/* The grab handle: a 36×5 white pill 12px above the sheet, on the backdrop.
+   Its hit area is an 88×44 button labelled "Close". */
+.cfg-handle {
+  position: absolute;
+  top: -36px;
+  left: 50%;
+  display: grid;
+  width: 88px;
+  height: 44px;
+  place-items: center;
+  margin-left: -44px;
+  border: 0;
+  padding: 0;
+  background: none;
+  outline: none;
+  touch-action: none;
+}
+
+.cfg-handle > span {
+  display: block;
+  width: 36px;
+  height: 5px;
+  border-radius: 9999px;
+  background-color: #ffffff;
+  box-shadow: inset 0 -0.5px 0 rgb(0 0 0 / 0.08), 0 0 0 0.5px rgb(0 0 0 / 0.12), 0 1px 2px rgb(0 0 0 / 0.28);
+  transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.cfg-handle:active > span {
+  transform: scale(0.94);
+}
+
+/* Keyboard focus rings the pill with a white gap, so it keeps its contrast on the dimmed page. */
+.cfg-handle:focus-visible > span {
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--site-focus);
+}
+
+/* ── Keyboard and reduced motion ───────────────────────────────────── */
+
+/* Opened or closed from the keyboard: no animation. */
+.cfg-panel[data-instant],
+.cfg-sheet[data-instant],
+.cfg-backdrop[data-instant] {
+  transition-duration: 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cfg-panel,
+  .cfg-sheet {
+    transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .cfg-panel[data-starting-style],
+  .cfg-panel[data-ending-style],
+  .cfg-sheet[data-starting-style],
+  .cfg-sheet[data-ending-style] {
+    transform: none;
+    opacity: 0;
+  }
+
+  .cfg-panel[data-ending-style],
+  .cfg-sheet[data-ending-style],
+  .cfg-backdrop[data-ending-style] {
+    transition-duration: 150ms;
+  }
+
+  .cfg-handle > span {
+    transition: none;
+  }
+
+  .cfg-panel[data-instant],
+  .cfg-sheet[data-instant],
+  .cfg-backdrop[data-instant] {
+    transition-duration: 0s;
+  }
+}

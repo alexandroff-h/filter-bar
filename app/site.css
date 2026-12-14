@@ -1,0 +1,252 @@
+/* Harry's site (alexandroff.design): the page around the demo window.
+   Light is his site as it is; dark is a navy night designed for this page.
+   Everything outside the demo window reads these --site-* tokens. The demo
+   window has its own theme (data-theme on #demo-theme) and never reads them.
+
+   Mode: data-mode="light" | "dark" on <html>, set before the first paint
+   by the boot script in demo/theme.ts, kept in step by demo/theme-store.ts.
+
+   Contrast (WCAG): ink and muted pass 4.5:1 on the page, cards and panels;
+   the accent passes 3:1 as a ring on every surface, and white text on the
+   accent fill passes 4.5:1. Small blue text uses --site-link. */
+
+:root {
+  /* Surfaces, bottom to top */
+  --site-page: #ffffff;
+  --site-panel: #f7f8fa; /* quiet grey panels, code blocks, segmented tracks */
+  --site-panel-2: #eceef0; /* a step deeper: a track on a panel, pressed fills */
+  --site-card: #ffffff; /* raised: white with a fine ring and a crisp drop */
+  --site-overlay: #ffffff; /* menus, the configurator panel */
+
+  /* Text */
+  --site-heading: #0e2c4d; /* navy headings, nav links */
+  --site-ink: #1a1a1e; /* body */
+  --site-muted: #56687c; /* 5.7:1 on white, 5.4:1 on the panel, 4.9:1 on panel-2 */
+  --site-faint: #8494a6; /* decoration only (icons beside text, tick marks), never text to read */
+
+  /* One accent */
+  --site-accent: #0376f4; /* rings, icons, the blue half of a display heading (large text) */
+  --site-accent-fill: #026fe6; /* blue fills (the switch when on): white on it is 4.75:1 */
+  --site-accent-ink: #ffffff;
+  --site-accent-tint: #ebf3fe; /* a selected or active wash */
+  --site-link: #1877ab; /* small blue text: 4.9:1 on white */
+  --site-focus: #0376f4; /* focus rings: 4.3:1 on white, 3.7:1 on panel-2 */
+
+  /* Lines. Solid colours, so crossing rails don't darken where they meet. */
+  --site-hairline: #e6e9ed; /* rails, section rules, dividers */
+  --site-hairline-strong: #d3d9e0; /* tick marks where rules cross rails */
+
+  /* Edges and drops, light from above. Crisp: ring + 1px drop + one short drop. */
+  --site-ring: rgb(14 44 77 / 0.08);
+  --site-shadow-card: 0 0 0 1px rgb(14 44 77 / 0.08), 0 1px 2px 0 rgb(14 44 77 / 0.05), 0 3px 4px -2px rgb(14 44 77 / 0.05);
+  --site-shadow-button: 0 0 0 1px rgb(14 44 77 / 0.1), 0 1px 2px 0 rgb(14 44 77 / 0.08);
+  --site-shadow-menu: 0 0 0 1px rgb(14 44 77 / 0.08), 0 1px 2px 0 rgb(14 44 77 / 0.06), 0 4px 8px -4px rgb(14 44 77 / 0.12);
+
+  /* Segmented control: grey track, the chosen segment raised in white. */
+  --site-segment-track: #eef0f3;
+  --site-segment-fill: #ffffff;
+  --site-segment-shadow: 0 0 0 1px rgb(14 44 77 / 0.08), 0 1px 2px 0 rgb(14 44 77 / 0.1);
+  --site-segment-ink: #56687c;
+  --site-segment-ink-active: #0e2c4d;
+
+  /* Code: a quiet panel. Comments and punctuation muted; strings and keywords tinted. */
+  --site-code-bg: #f7f8fa;
+  --site-code-ink: #1a1a1e;
+  --site-code-muted: #5e6e80; /* 4.9:1 on the code panel */
+  --site-code-keyword: #1d5fae; /* 6:1 */
+  --site-code-string: #0d7255; /* 5.6:1 */
+
+  /* Keycaps */
+  --site-key-fill: #ffffff;
+  --site-key-shadow: 0 0 0 1px rgb(14 44 77 / 0.12), 0 1px 0 0 rgb(14 44 77 / 0.12);
+
+  /* The full-bleed call-to-action band. The fill is the button blue, so
+     small white text on it passes 4.5:1 (4.75:1). */
+  --site-band: #026fe6;
+  --site-band-ink: #ffffff;
+  --site-band-muted: #ffffff; /* the line under the title: any dimmer and it drops under 4.5:1 */
+  --site-band-dot: #ffffff; /* the band's squares, screened in at the opacity below */
+  --site-band-grid-opacity: 0.18;
+  --site-band-button: #ffffff;
+  --site-band-button-ink: #0e2c4d;
+  --site-band-button-shadow: 0 0 0 1px rgb(14 44 77 / 0.12), 0 1px 2px 0 rgb(14 44 77 / 0.2);
+
+  /* Blueprint: the rails and section rules (dashed outside the rails, solid
+     inside), the small dark ticks where they cross, the hero's dotted grid. */
+  --site-rail: #dfe3e8;
+  --site-tick: #6b7b8c;
+  /* The hero's squares, as on alexandroff.design: each takes a random
+     strength up to 20% (accent squares 62%, dark only), times --site-grid-alpha. */
+  --site-grid-dot: #0e2c4d;
+  --site-grid-accent: #0376f4;
+  --site-grid-alpha: 1;
+  --site-grid-accent-alpha: 0; /* no blue squares in light, as on his site */
+
+  /* Headings: the second half is muted or blue (large text, 3:1 and up). */
+  --site-heading-muted: #7a8b9e; /* 3.5:1 on white */
+  --site-heading-accent: #0376f4; /* 4.3:1 on white */
+
+  /* The quiet grey of Harry's segmented cards and icon tiles. */
+  --site-tile: #f2f4f6;
+  --site-icon: #0275f4;
+  --site-icon-muted: #9aa7b4; /* decoration beside a label, never on its own */
+
+  --site-nav: rgb(255 255 255 / 0.86);
+}
+
+/* Navy night. Surfaces step lighter as they rise; edges are solid outlines
+   a step lighter than their fill, with a tight black drop. No glows. */
+:root[data-mode="dark"] {
+  --site-page: #081829;
+  --site-panel: #0d1e31;
+  --site-panel-2: #132539;
+  --site-card: #0f2033;
+  --site-overlay: #12243a;
+
+  --site-heading: #e9eff6;
+  --site-ink: #d5dee8;
+  --site-muted: #a9b9ca; /* 8.9:1 on the page, 7.5:1 on panel-2 */
+  --site-faint: #5d7086;
+
+  /* One blue for fills and rings: white on it is 4.7:1, and as a ring it's
+     3.8:1 on the page and 3.2:1 on the highest surface. */
+  --site-accent: #2a72d9;
+  --site-accent-fill: #2a72d9;
+  --site-accent-ink: #ffffff;
+  --site-accent-tint: #12294a;
+  --site-link: #7ab3f7;
+  --site-focus: #2a72d9;
+
+  --site-hairline: #1c2c3e;
+  --site-hairline-strong: #2a3d52;
+
+  --site-ring: #24364b;
+  --site-shadow-card: 0 0 0 1px #1c2c3e, 0 1px 2px 0 rgb(0 0 0 / 0.5);
+  --site-shadow-button: 0 0 0 1px #2a3d52, 0 1px 2px 0 rgb(0 0 0 / 0.5);
+  --site-shadow-menu: 0 0 0 1px #2a3d52, 0 1px 2px 0 rgb(0 0 0 / 0.5), 0 4px 8px -4px rgb(0 0 0 / 0.5);
+
+  --site-segment-track: #0d1e31;
+  --site-segment-fill: #1a2d43;
+  --site-segment-shadow: 0 0 0 1px #2a3d52, 0 1px 2px 0 rgb(0 0 0 / 0.5);
+  --site-segment-ink: #a9b9ca;
+  --site-segment-ink-active: #e9eff6;
+
+  --site-code-bg: #0c1d30;
+  --site-code-ink: #d5dee8;
+  --site-code-muted: #8193a7; /* 5.4:1 */
+  --site-code-keyword: #7fb2f5; /* 7.8:1 */
+  --site-code-string: #6fd0a8; /* 9.1:1 */
+
+  --site-key-fill: #132539;
+  --site-key-shadow: 0 0 0 1px #2a3d52, 0 1px 0 0 rgb(0 0 0 / 0.5);
+
+  --site-band: #13335c;
+  --site-band-ink: #ffffff;
+  --site-band-muted: #c4d3e4; /* 9.6:1 */
+  --site-band-dot: #ffffff;
+  --site-band-grid-opacity: 0.09;
+  --site-band-button: #e9eff6;
+  --site-band-button-ink: #0e2c4d;
+  --site-band-button-shadow: 0 0 0 1px #e9eff6, 0 1px 2px 0 rgb(0 0 0 / 0.5);
+
+  --site-rail: #1c2c3e;
+  --site-tick: #4f647b;
+  --site-grid-dot: #ebf1f8;
+  --site-grid-accent: #66abff;
+  --site-grid-alpha: 0.5;
+  --site-grid-accent-alpha: 1;
+
+  --site-heading-muted: #7d91a8; /* 5.5:1 on the page */
+  --site-heading-accent: #5b9cf0; /* 6.4:1 on the page */
+
+  --site-tile: #102236;
+  --site-icon: #6aa6f5;
+  --site-icon-muted: #5d7086;
+
+  --site-nav: rgb(8 24 41 / 0.86);
+}
+
+/* Tailwind names for the tokens: bg-site-page, text-site-muted, border-site-hairline, … */
+@theme inline {
+  --color-site-page: var(--site-page);
+  --color-site-panel: var(--site-panel);
+  --color-site-panel-2: var(--site-panel-2);
+  --color-site-card: var(--site-card);
+  --color-site-overlay: var(--site-overlay);
+  --color-site-heading: var(--site-heading);
+  --color-site-ink: var(--site-ink);
+  --color-site-muted: var(--site-muted);
+  --color-site-faint: var(--site-faint);
+  --color-site-accent: var(--site-accent);
+  --color-site-accent-fill: var(--site-accent-fill);
+  --color-site-accent-ink: var(--site-accent-ink);
+  --color-site-accent-tint: var(--site-accent-tint);
+  --color-site-link: var(--site-link);
+  --color-site-focus: var(--site-focus);
+  --color-site-hairline: var(--site-hairline);
+  --color-site-hairline-strong: var(--site-hairline-strong);
+  --color-site-code-bg: var(--site-code-bg);
+  --color-site-rail: var(--site-rail);
+  --color-site-tick: var(--site-tick);
+  --color-site-heading-muted: var(--site-heading-muted);
+  --color-site-heading-accent: var(--site-heading-accent);
+  --color-site-tile: var(--site-tile);
+  --color-site-icon: var(--site-icon);
+  --color-site-icon-muted: var(--site-icon-muted);
+  --color-site-band: var(--site-band);
+  --color-site-band-ink: var(--site-band-ink);
+  --color-site-band-muted: var(--site-band-muted);
+  --shadow-site-card: var(--site-shadow-card);
+  --shadow-site-button: var(--site-shadow-button);
+  --shadow-site-menu: var(--site-shadow-menu);
+}
+
+/* The page itself. The background and the native parts (scrollbars, form
+   controls, overscroll on a Mac or an iPhone) follow the mode, from the
+   first paint. */
+html {
+  background-color: var(--site-page);
+  color-scheme: light;
+}
+html[data-mode="dark"] {
+  color-scheme: dark;
+}
+body {
+  background-color: var(--site-page);
+  color: var(--site-ink);
+  font-family: var(--font-geist), system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: -0.011em;
+  font-weight: 400;
+}
+
+::selection {
+  background-color: color-mix(in srgb, var(--site-accent) 20%, transparent);
+}
+
+/* The configurator's side panel (demo/configurator) is 400px wide, 8px in
+   from the window's edges. On wide screens the page makes room for it
+   instead of going under it, so the whole demo window stays in view beside
+   the panel and every change shows. Under 1280px there's no room for both:
+   the panel lies over the page, and everything it covers (theme, view, the
+   Customize button) has its own control in the panel.
+   data-configurator is set on <html> while the desktop panel is open.
+   While it opens or closes (data-configurator-moving), the page moves at
+   the panel's pace and on its curve, so the two read as one motion;
+   --cfg-page-duration is 0 when it was opened from the keyboard or with
+   reduced motion. The configurator keeps what you clicked in place on
+   screen meanwhile (holdInPlace in demo/configurator/index.tsx). */
+@media (min-width: 1280px) {
+  html[data-configurator="open"] [data-slot="site-page"] {
+    padding-right: 416px;
+  }
+  html[data-configurator-moving] [data-slot="site-page"] {
+    transition: padding-right var(--cfg-page-duration, 0ms) cubic-bezier(0.23, 1, 0.32, 1);
+  }
+}
+@media (min-width: 1280px) and (prefers-reduced-motion: reduce) {
+  html[data-configurator-moving] [data-slot="site-page"] {
+    transition: none;
+  }
+}
