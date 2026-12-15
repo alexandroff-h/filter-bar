@@ -3,6 +3,7 @@ import { Figtree, Geist, Geist_Mono, Inter } from "next/font/google";
 import { ConfiguratorPanel } from "@/demo/configurator";
 import { renderThemeCss } from "@/demo/config/themes";
 import { SITE } from "@/demo/site/constants";
+import { SHARE_SIZE } from "@/demo/site/og/frame";
 import { DevTools } from "@/demo/site/dev-tools";
 import { SiteDials } from "@/demo/site/dials";
 import { DEFAULT_MODE, modeBootScript } from "@/demo/theme";
@@ -37,9 +38,12 @@ const figtree = Figtree({
 
 const DESCRIPTION = "A filter bar for data tables, with a count on every suggestion. Free and open source, for React and shadcn/ui.";
 const SHARE_DESCRIPTION = "A filter bar for data tables, with a count on every suggestion.";
+const SHARE_VIDEO = `${SITE.url}/og/filter-bar.mp4`;
 
 // The preview image comes from app/opengraph-image.tsx and app/twitter-image.tsx,
 // the icons from app/icon.svg, app/apple-icon.png and app/favicon.ico: Next adds their tags.
+// The preview video is recorded from the real bar by scripts/og-video.mjs. Apps
+// that play og:video show it; everywhere else the image stays the preview.
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: { default: "Filter bar by Harry Alexandroff", template: "%s · Filter bar" },
@@ -56,6 +60,7 @@ export const metadata: Metadata = {
     siteName: "Filter bar",
     locale: "en_US",
     type: "website",
+    videos: [{ url: SHARE_VIDEO, secureUrl: SHARE_VIDEO, type: "video/mp4", width: SHARE_SIZE.width, height: SHARE_SIZE.height }],
   },
   twitter: {
     card: "summary_large_image",

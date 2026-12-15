@@ -165,7 +165,8 @@ Update (14 Dec 2026): both are done. `SITE.github` points at github.com/alexandr
 - README: rewritten for the public repo (install, usage, filter shape, fields, props, TanStack, any list, server and URL, presets, theming, wording, motion, keyboard, accessibility, developing, license). Every code sample was compiled against the real exports.
 - LICENSE: MIT, Harry Alexandroff.
 - Edge cases: `tests/core/edge-values.test.ts` and `e2e/edges.spec.ts`.
-- Deploy: the live site runs from a temporary copy. Harry approved shipping on 14 Dec; the lead commits, makes the repo public and redeploys from this repo.
+- Deploy: live at filters.alexandroff.design, deployed from this repo with the Vercel CLI (14 Dec; no Git auto-deploy).
+- Link preview (15 Dec): the picture (`app/opengraph-image.tsx`) plus a 5.9 s looping video recorded from the real bar, `public/og/filter-bar.mp4` (`og:video`). After a visible change to the bar, record it again: `OG_CAPTURE=1 pnpm build && pnpm start --port 3160`, then `node scripts/og-video.mjs`.
 
 > **STOP.** Harry makes the repo public and promotes to production. Do not do either. (14 Dec 2026: Harry gave the go for this launch; see the status above.)
 

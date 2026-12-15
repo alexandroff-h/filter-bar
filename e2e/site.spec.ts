@@ -3,7 +3,7 @@ import { INSTALL, PROMPT } from "../demo/site/snippets";
 
 // The page around the demo: install tabs and their copy buttons, the hero's
 // install command, the light/dark switch, the code tabs, and a page that
-// never scrolls sideways at any size.
+// never scrolls sideways at any size. Plus the link preview video's tags.
 
 function watchConsole(page: Page) {
   const problems: string[] = [];
@@ -184,3 +184,23 @@ for (const [width, height] of [
     });
   });
 }
+
+test("link preview: the video tags point at an MP4 this build serves, the picture stays, and the recording stage isn't public", async ({ page, request }) => {
+  await page.goto("/");
+  const meta = (property: string) => page.locator(`meta[property="${property}"]`).getAttribute("content");
+  const video = await meta("og:video");
+  expect(video).toMatch(/^https:\/\/.+\/og\/filter-bar\.mp4$/);
+  expect(await meta("og:video:secure_url")).toBe(video);
+  expect(await meta("og:video:type")).toBe("video/mp4");
+  expect(await meta("og:video:width")).toBe("1200");
+  expect(await meta("og:video:height")).toBe("630");
+  // Everywhere the video doesn't play, the picture is still the preview.
+  expect(await meta("og:image")).toMatch(/\/opengraph-image/);
+  expect(await page.locator('meta[name="twitter:card"]').getAttribute("content")).toBe("summary_large_image");
+  // The tag names the live site; the same file comes from this build.
+  const file = await request.get(new URL(video!).pathname);
+  expect(file.status()).toBe(200);
+  expect(file.headers()["content-type"]).toBe("video/mp4");
+  // scripts/og-video.mjs records on /og-video, which only a build with OG_CAPTURE=1 has.
+  expect((await request.get("/og-video")).status()).toBe(404);
+});

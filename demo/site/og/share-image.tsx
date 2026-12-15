@@ -16,85 +16,16 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import type { ReactNode } from "react";
+import { BLUE, DOT, FRAME_LINES, gridPaths, H, LEFT, MARK, MUTED, NAVY, RAIL, RIGHT, SHARE_SIZE, SLASH, TICK, TOP, W } from "./frame";
 
-export const SHARE_SIZE = { width: 1200, height: 630 };
+export { SHARE_SIZE };
 export const SHARE_ALT = "Filter bar by Harry Alexandroff: a filter bar for data tables, with a count on every suggestion.";
 export const SHARE_TYPE = "image/png";
-
-const W = SHARE_SIZE.width;
-const H = SHARE_SIZE.height;
-
-// The page's colours (app/site.css, light).
-const NAVY = "#0e2c4d"; // --site-heading
-const BLUE = "#0376f4"; // --site-heading-accent
-const MUTED = "#56687c"; // --site-muted
-const RAIL = "#dfe3e8"; // --site-rail
-const TICK = "#6b7b8c"; // --site-tick
-const DOT = "#0e2c4d"; // --site-grid-dot
 
 // Theme 1, the bar as it ships.
 const INK = "#202020";
 const SOFT = "#6f6f6f";
 const RING = "#0275f4";
-
-// The frame: rails left and right, the nav's rule along the top.
-const LEFT = 80;
-const RIGHT = W - 80;
-const TOP = 72;
-
-/** Harry's HA mark, one path (from alexandroff.design's favicon), 28×20. */
-const MARK =
-  "M0 15.2893V11.4876H4.25L8.16667 0H12.1667L8.25 11.4876H12.5L16.75 0H20.5833L23.8333 8.84297H19.8333L18.6667 5.86777L16.5833 11.4876H24.8333L28 20H23.9167L22.1667 15.2893H15.1667L13.4167 20H9.33333L11.0833 15.2893H7L5.41667 20H1.33333L3 15.2893H0Z";
-
-/* ── The dotted grid ──────────────────────────────────────────────────── */
-
-// Drawn like the hero's (flicker-grid.tsx): 3px squares 9px apart, each at
-// its own strength up to 20%, clear in the middle and building up toward the
-// edges. Seeded, so the image is the same on every build. Squares of the same
-// strength share one path, which keeps the SVG small.
-const SQUARE = 3;
-const PITCH = 9;
-const MAX = 0.2;
-
-function seeded(seed: number) {
-  return () => {
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function gridPaths() {
-  const w = RIGHT - LEFT;
-  const h = H - TOP;
-  const cols = Math.floor((w - SQUARE) / PITCH) + 1;
-  const rows = Math.floor((h - SQUARE) / PITCH) + 1;
-  const ox = LEFT + Math.floor((w - ((cols - 1) * PITCH + SQUARE)) / 2);
-  const oy = TOP + Math.floor((h - ((rows - 1) * PITCH + SQUARE)) / 2);
-  // The clear middle: an ellipse around the headline and the bar.
-  const cx = W / 2;
-  const cy = TOP + h * 0.5;
-  const rx = w * 0.56;
-  const ry = h * 0.62;
-  const random = seeded(20261214);
-  const buckets = new Map<number, string[]>();
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) {
-      const x = ox + c * PITCH;
-      const y = oy + r * PITCH;
-      const d = Math.hypot((x + 1.5 - cx) / rx, (y + 1.5 - cy) / ry);
-      const t = Math.min(1, Math.max(0, (d - 0.62) / 0.5));
-      const fade = t * t * (3 - 2 * t);
-      const alpha = Math.round(random() * MAX * fade * 100);
-      if (alpha < 1) continue;
-      const list = buckets.get(alpha) ?? [];
-      list.push(`M${x} ${y}h${SQUARE}v${SQUARE}h-${SQUARE}z`);
-      buckets.set(alpha, list);
-    }
-  }
-  return [...buckets].map(([alpha, parts]) => ({ opacity: alpha / 100, d: parts.join("") }));
-}
 
 /* ── Small parts ──────────────────────────────────────────────────────── */
 
@@ -269,10 +200,10 @@ export async function renderShareImage() {
           {grid.map((g) => (
             <path key={g.opacity} d={g.d} fill={DOT} fillOpacity={g.opacity} />
           ))}
-          <path d={`M${LEFT - 0.5} ${TOP}V${H}M${RIGHT + 0.5} ${TOP}V${H}`} stroke={RAIL} strokeWidth={1} />
-          <path d={`M${LEFT} ${TOP + 0.5}H${RIGHT}`} stroke={RAIL} strokeWidth={1} />
-          <path d={`M0 ${TOP + 0.5}H${LEFT - 1}M${RIGHT + 1} ${TOP + 0.5}H${W}`} stroke={RAIL} strokeWidth={1} strokeDasharray="2 2" />
-          <path d={`M${LEFT - 2} ${TOP + 0.5}h3M${RIGHT - 1} ${TOP + 0.5}h3`} stroke={TICK} strokeWidth={1} />
+          <path d={FRAME_LINES.rails} stroke={RAIL} strokeWidth={1} />
+          <path d={FRAME_LINES.rule} stroke={RAIL} strokeWidth={1} />
+          <path d={FRAME_LINES.ruleOut} stroke={RAIL} strokeWidth={1} strokeDasharray="2 2" />
+          <path d={FRAME_LINES.ticks} stroke={TICK} strokeWidth={1} />
         </svg>
 
         {/* The nav: Harry's mark, a slash and the name; who made it on the right. */}
@@ -281,7 +212,7 @@ export async function renderShareImage() {
             <path d={MARK} fill={NAVY} />
           </svg>
           <svg width={14} height={28} viewBox="0 0 10 20" style={{ margin: "0 6px" }}>
-            <path d="M7.5 2.5 2.5 17.5" stroke="#9aa7b4" strokeWidth={1.25} strokeLinecap="round" />
+            <path d="M7.5 2.5 2.5 17.5" stroke={SLASH} strokeWidth={1.25} strokeLinecap="round" />
           </svg>
           <div style={{ fontSize: 23, fontWeight: 500, letterSpacing: "-0.02em", color: NAVY }}>Filter bar</div>
           <div style={{ display: "flex", marginLeft: "auto", fontSize: 20, color: MUTED, letterSpacing: "-0.01em" }}>

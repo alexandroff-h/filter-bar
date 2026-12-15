@@ -231,8 +231,8 @@ function useOpenTabInView(root: RefObject<HTMLElement | null>, tabs: boolean, op
   }, [root, tabs, openId]);
 }
 
-/** Feel values on dials while we tune them. DialKit hides itself in production. */
-function useMotionDials(): FilterBarMotionInput {
+/** Feel values on dials while we tune them. DialKit hides itself in production. The preview video uses them too. */
+export function useMotionDials(): FilterBarMotionInput {
   const chip = useDialKit("Chip", {
     spring: { type: "spring", visualDuration: 0.22, bounce: 0 },
     exit: { type: "easing", duration: 0.12, ease: [0.23, 1, 0.32, 1] },

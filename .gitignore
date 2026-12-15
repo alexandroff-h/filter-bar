@@ -43,3 +43,6 @@ next-env.d.ts
 # playwright
 /test-results/
 /playwright-report/
+
+# link preview video working files (scripts/og-video.mjs)
+/gorg/
